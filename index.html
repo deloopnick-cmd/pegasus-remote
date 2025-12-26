@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Pegasus Remote Control</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+        .status {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: bold;
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .status.connected {
+            background: #d4edda;
+            color: #155724;
+        }
+        .controls {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        button {
+            padding: 18px;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .btn-scan { background: #4CAF50; color: white; }
+        .btn-logs { background: #2196F3; color: white; }
+        .btn-screenshot { background: #FF9800; color: white; }
+        .btn-restart { background: #f44336; color: white; }
+        .log {
+            background: #f5f5f5;
+            border-radius: 10px;
+            padding: 20px;
+            height: 200px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+        .log-line {
+            margin: 8px 0;
+            padding: 8px;
+            border-radius: 5px;
+        }
+        .log-line.outgoing { background: #e3f2fd; }
+        .log-line.incoming { background: #f1f8e9; }
+        .info {
+            background: #e8f4fd;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #1565c0;
+        }
+        @media (max-width: 600px) {
+            .container { padding: 20px; }
+            button { padding: 16px; font-size: 16px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Pegasus Remote Control</h1>
+        <div class="subtitle">Control the scanner from anywhere</div>
+        
+        <div id="status" class="status">
+            🔵 Ready - Click buttons to test
+        </div>
+        
+        <div class="controls">
+            <button class="btn-scan" onclick="sendCommand('START_SCAN')">
+                <span>▶️</span> Start Scan
+            </button>
+            <button class="btn-logs" onclick="sendCommand('GET_LOGS')">
+                <span>📊</span> Get Logs
+            </button>
+            <button class="btn-screenshot" onclick="sendCommand('SCREENSHOT')">
+                <span>📸</span> Screenshot
+            </button>
+            <button class="btn-restart" onclick="sendCommand('RESTART')">
+                <span>🔄</span> Restart App
+            </button>
+        </div>
+        
+        <h3 style="margin-bottom: 10px;">📝 Communication Log</h3>
+        <div class="log" id="log">
+            <div class="log-line">Welcome to Pegasus Remote Control</div>
+            <div class="log-line">Click buttons to send commands...</div>
+        </div>
+        
+        <div class="info">
+            💡 <strong>How it works:</strong><br>
+            1. Click buttons above<br>
+            2. Commands are logged here<br>
+            3. Tablet owner sees your requests<br>
+            4. They can execute them manually
+        </div>
+    </div>
+
+    <script>
+        let commandCount = 0;
+        
+        function sendCommand(cmd) {
+            commandCount++;
+            const log = document.getElementById('log');
+            const now = new Date().toLocaleTimeString();
+            
+            // Show outgoing command
+            const outgoingLine = document.createElement('div');
+            outgoingLine.className = 'log-line outgoing';
+            outgoingLine.innerHTML = `<b>[${now}] YOU →</b> ${cmd}`;
+            log.appendChild(outgoingLine);
+            
+            // Simulate tablet response after 1 second
+            setTimeout(() => {
+                const responses = {
+                    'START_SCAN': '🔍 Scan started on tablet...',
+                    'GET_LOGS': '📋 Logs retrieved (demo)',
+                    'SCREENSHOT': '🖼️ Screenshot captured',
+                    'RESTART': '🔄 App restarting...'
+                };
+                
+                const incomingLine = document.createElement('div');
+                incomingLine.className = 'log-line incoming';
+                incomingLine.innerHTML = `<b>[${new Date().toLocaleTimeString()}] TABLET →</b> ${responses[cmd] || 'Command received'}`;
+                log.appendChild(incomingLine);
+                
+                // Update status
+                document.getElementById('status').className = 'status connected';
+                document.getElementById('status').innerHTML = `✅ Command #${commandCount} sent!`;
+                
+                // Auto-scroll to bottom
+                log.scrollTop = log.scrollHeight;
+            }, 1000);
+            
+            // Auto-scroll for outgoing message
+            log.scrollTop = log.scrollHeight;
+        }
+        
+        // Auto-update status
+        setTimeout(() => {
+            document.getElementById('status').className = 'status connected';
+            document.getElementById('status').innerHTML = '🟢 Connected (Demo Mode)';
+        }, 1500);
+    </script>
+</body>
+</html>
